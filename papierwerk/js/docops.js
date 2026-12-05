@@ -368,7 +368,7 @@ function openSave() {
   };
   name.addEventListener('keydown', e => { if (e.key === 'Enter') go(canPick ? 'pick' : 'download'); });
   const foot = canPick
-    ? [same ? h('button', { class: 'btn', id: 'saveSame', html: ico('save') + '<span>Opslaan in ' + (same.name || 'hetzelfde bestand') + '</span>', title: 'Overschrijft dit bestand', onclick: () => go('same') })
+    ? [same ? h('button', { class: 'btn', id: 'saveSame', html: ico('save'), title: 'Overschrijft dit bestand', onclick: () => go('same') }, h('span', { text: 'Opslaan in ' + (same.name || 'hetzelfde bestand') }))
         : h('button', { class: 'btn', id: 'saveDown', text: 'Zet in Downloads', onclick: () => go('download') }),
       h('button', { class: 'btn btn-primary', id: 'savePick', html: ico('save') + '<span>Opslaan als…</span>', onclick: () => go('pick') })]
     : [canShare ? h('button', { class: 'btn', id: 'saveShare', text: 'Bewaar elders of deel', onclick: () => go('share') }) : null,

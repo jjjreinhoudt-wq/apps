@@ -25,7 +25,10 @@
     while (off + 512 <= bytes.length) {
       var name = str(off, 100);
       if (!name && !bytes[off]) break;
-      var size = parseInt(str(off + 124, 12).trim() || "0", 8) || 0, type = String.fromCharCode(bytes[off + 156] || 48);
+      var size = parseInt(str(off + 124, 12).trim() || "0", 8) || 0;
+      if (size < 0 || off + 512 + size > bytes.length + 512) throw OZ.fail("Dit tar-archief is beschadigd.");
+      if (out.length > 20000) throw OZ.fail("Dit tar-archief bevat te veel bestanden.");
+      var type = String.fromCharCode(bytes[off + 156] || 48);
       var prefix = str(off + 257, 6) === "ustar" ? str(off + 345, 155) : "";
       var data = bytes.subarray(off + 512, off + 512 + size);
       if (type === "L") longName = dec.decode(data).replace(/\u0000+$/, "");

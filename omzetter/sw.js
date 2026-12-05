@@ -1,5 +1,5 @@
 /* Omzetter — offline en "Delen naar deze app". Verhoog VERSION bij elke nieuwe uitgave. */
-const VERSION = "v12";
+const VERSION = "v13";
 const PREFIX = "omzetter-";
 const CACHE = PREFIX + VERSION;
 const SHARED = PREFIX + "gedeeld";

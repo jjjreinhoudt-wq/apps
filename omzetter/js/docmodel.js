@@ -28,10 +28,28 @@
       for (var j = el.attributes.length - 1; j >= 0; j--) {
         var a = el.attributes[j], n = a.name.toLowerCase();
         if (n.indexOf("on") === 0 || n === "style" || n === "class" || n === "id" || n === "srcset" || n === "loading") el.removeAttribute(a.name);
-        else if ((n === "href" || n === "src") && /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+        else if (n === "action" || n === "formaction" || n === "xlink:href" || n === "ping" || n === "background" || n === "poster") el.removeAttribute(a.name);
+        else if (n === "href" && !D.safeHref(a.value)) el.removeAttribute(a.name);
+        else if (n === "src" && !D.safeSrc(a.value)) el.removeAttribute(a.name);
       }
     }
     return root;
+  };
+
+  /* Alleen gewone links laten staan. De browser haalt tabs, regeleindes en stuurtekens uit een
+     adres voordat hij het protocol leest ("java\tscript:" werkt dus wel), daarom via new URL(). */
+  function proto(v) {
+    try { return new URL(String(v), "https://omzetter.invalid/").protocol; } catch (e) { return ""; }
+  }
+  D.safeHref = function (v) {
+    if (/^\s*#/.test(v)) return true;
+    var p = proto(v);
+    return p === "http:" || p === "https:" || p === "mailto:" || p === "tel:";
+  };
+  /* Plaatjes alleen uit het bestand zelf (data:/blob:), nooit van buiten: dat zou verraden dat het bestand geopend is. */
+  D.safeSrc = function (v) {
+    var p = proto(v);
+    return (p === "data:" && /^\s*data:image\//i.test(v)) || p === "blob:";
   };
 
   var BLOCK = { P: 1, DIV: 1, SECTION: 1, ARTICLE: 1, MAIN: 1, HEADER: 1, FOOTER: 1, ASIDE: 1, NAV: 1, FIGURE: 1, FIGCAPTION: 1, ADDRESS: 1, DL: 1, DT: 1, DD: 1, FORM: 1, FIELDSET: 1, DETAILS: 1, SUMMARY: 1, CENTER: 1, TR: 1, TBODY: 1, THEAD: 1, CAPTION: 1 };
@@ -98,7 +116,7 @@
         case "CODE": case "KBD": case "SAMP": case "TT": walkKids(node, ext(ctx, { code: true })); return;
         case "A": {
           var href = node.getAttribute("href") || "";
-          walkKids(node, /^(https?:|mailto:)/i.test(href) ? ext(ctx, { link: href }) : ctx); return;
+          walkKids(node, D.safeHref(href) && !/^\s*#/.test(href) ? ext(ctx, { link: href }) : ctx); return;
         }
         case "PRE": flush(); walkKids(node, ext(ctx, { pre: true, code: true })); flush(); return;
         case "BLOCKQUOTE": flush(); walkKids(node, ext(ctx, { quote: true })); flush(); return;

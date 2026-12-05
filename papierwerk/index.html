@@ -2,6 +2,9 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Papierwerk PDF</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&family=Caveat:wght@500&family=Dancing+Script:wght@500&display=swap" rel="stylesheet" media="print" id="fontLink">
-<script>(function () { var fl = document.getElementById("fontLink"); function on() { fl.media = "all"; } if (fl.sheet) on(); else fl.addEventListener("load", on); })();</script>
+<script src="js/fonts.js"></script>
 <link rel="stylesheet" href="base.css">
 <style>
 /* Indeling: desktop = balk boven, optiestrook, gereedschap links, miniaturen, papier.
