@@ -522,13 +522,25 @@ function renderSidebar() {
 
 /* ---------- zoeken ---------- */
 const Q = { q: '', hits: [], cur: -1, tok: 0 };
-function itemPoly(vp, it, i0, n) {
+/* Welk deel van de regel (0 tot 1) staat vóór teken i? Letters zijn niet even breed (een M is breder dan een 1),
+   dus gemeten met het soort lettertype van de regel. Gelijk verdelen liet bij zwartlakken cijfers zichtbaar. */
+const MEET = document.createElement('canvas').getContext('2d');
+function fracAt(it, i) {
+  const len = it.str.length || 1;
+  if (i <= 0) return 0;
+  if (i >= len) return 1;
+  MEET.font = '100px ' + (it._fam || 'sans-serif');
+  const all = MEET.measureText(it.str).width;
+  return all > 0 ? Math.min(1, MEET.measureText(it.str.slice(0, i)).width / all) : i / len;
+}
+/* pad: extra ruimte links en rechts, als deel van de letterhoogte (voor zwartlakken). */
+function itemPoly(vp, it, i0, n, pad) {
   const tx = pdfjsLib.Util.transform(vp.transform, it.transform);
   const ang = Math.atan2(tx[1], tx[0]);
   const fh = Math.hypot(tx[2], tx[3]) || 10;
-  const w = it.width * vp.scale, len = it.str.length || 1;
+  const w = it.width * vp.scale, m = (pad || 0) * fh;
   const dx = Math.cos(ang), dy = Math.sin(ang), ux = dy, uy = -dx;
-  const a0 = w * i0 / len, a1 = w * (i0 + n) / len, lo = -0.25 * fh, hi = 0.85 * fh;
+  const a0 = w * fracAt(it, i0) - m, a1 = w * fracAt(it, i0 + n) + m, lo = -0.25 * fh, hi = 0.85 * fh;
   const P = (a, b) => [tx[4] + dx * a + ux * b, tx[5] + dy * a + uy * b];
   return [P(a0, lo), P(a1, lo), P(a1, hi), P(a0, hi)];
 }
@@ -537,7 +549,7 @@ async function textIndex(p) {
   if (!tc._ix) {
     let s = ''; const map = [];
     for (const it of tc.items) {
-      if (it.str) { map.push({ it, at: s.length }); s += it.str; }
+      if (it.str) { it._fam = tc.styles && tc.styles[it.fontName] && tc.styles[it.fontName].fontFamily; map.push({ it, at: s.length }); s += it.str; }
       if (it.hasEOL && s && !/\s$/.test(s)) s += ' ';
     }
     tc._ix = { s: s.toLowerCase(), raw: s, map };

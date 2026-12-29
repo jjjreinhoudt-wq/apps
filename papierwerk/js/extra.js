@@ -238,7 +238,7 @@ const PII = [
   { id: 'bsn', label: 'Burgerservicenummers', on: true, re: /\b\d{9}\b/g, ok: bsnOk },
   { id: 'geld', label: 'Bedragen in euro', on: false, re: /€[ ]?\d[\d.]*(?:,\d{2}|,-)?|\b\d[\d.]*,\d{2}[ ]?(?:euro|EUR)\b/g },
 ];
-async function rangePolys(p, k, end) {
+async function rangePolys(p, k, end, pad) {
   const ix = await textIndex(p), pg = await getPg(S.sources[p.src], p.idx);
   const vp = pg.getViewport({ scale: 1, rotation: (pg.rotate + p.rot) % 360 }), polys = [];
   for (const m of ix.map) {
@@ -246,7 +246,7 @@ async function rangePolys(p, k, end) {
     if (b <= k) continue;
     if (a >= end) break;
     const lo = Math.max(k, a), n = Math.min(end, b) - lo;
-    if (n > 0) polys.push(itemPoly(vp, m.it, lo - a, n));
+    if (n > 0) polys.push(itemPoly(vp, m.it, lo - a, n, pad));
   }
   return polys;
 }
@@ -301,7 +301,7 @@ async function openPrivacy() {
     for (const t of PII) {
       if (!state[t.id]) continue;
       for (const hit of found[t.id]) {
-        for (const poly of await rangePolys(hit.p, hit.k, hit.end)) {
+        for (const poly of await rangePolys(hit.p, hit.k, hit.end, 0.45)) {
           const xs = poly.map(v => v[0]), ys = poly.map(v => v[1]);
           const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 0.5, y1 = Math.max(...ys) + 0.5;
           hit.p.annots.push({ id: uid(), t: 'redact', rot: 0, cx: r2((x0 + x1) / 2), cy: r2((y0 + y1) / 2), w: r2(x1 - x0), h: r2(y1 - y0) });
